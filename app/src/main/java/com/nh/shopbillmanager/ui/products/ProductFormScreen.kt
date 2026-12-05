@@ -16,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -127,7 +128,7 @@ fun ProductFormScreen(
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .menuAnchor()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                 )
                 ExposedDropdownMenu(
                     expanded = categoryExpanded,
@@ -203,7 +204,7 @@ fun ProductFormScreen(
                         errorMessage = "Product name is required"
                         return@Button
                     }
-                    if (pp == null || sp == null) {
+                    if (purchasePrice.isBlank() || sellingPrice.isBlank() || pp == null || sp == null) {
                         errorMessage = "Enter valid purchase and selling prices"
                         return@Button
                     }

@@ -78,6 +78,15 @@ class BillingViewModel(
     suspend fun getInvoiceWithItemsOnce(invoiceId: Long): InvoiceWithItems? =
         invoiceRepository.getWithItems(invoiceId)
 
+    suspend fun getCustomerOnce(customerId: Long): CustomerEntity? =
+        customerRepository.getById(customerId)
+
+    suspend fun getProductOnce(productId: Long): ProductEntity? =
+        productRepository.getProductById(productId)
+
+    suspend fun getSettingsOnce(): ShopSettingsEntity =
+        settingsRepository.getSettingsOnce()
+
     suspend fun generateNextInvoiceNumber(): String =
         invoiceRepository.generateNextInvoiceNumber()
 

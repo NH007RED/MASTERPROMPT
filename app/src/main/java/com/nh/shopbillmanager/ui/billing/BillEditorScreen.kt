@@ -3,6 +3,8 @@ package com.nh.shopbillmanager.ui.billing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +61,7 @@ import com.nh.shopbillmanager.utils.MoneyUtils
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BillEditorScreen(
     existingInvoiceId: Long? = null,
@@ -99,16 +102,17 @@ fun BillEditorScreen(
     var editingLine by remember { mutableStateOf<BillLineDraft?>(null) }
 
     LaunchedEffect(existingInvoiceId) {
+        val currentSettings = vm.getSettingsOnce()
         if (existingInvoiceId != null) {
             val data = vm.getInvoiceWithItemsOnce(existingInvoiceId)
             if (data != null) {
                 invoiceNumber = data.invoice.invoiceNumber
                 selectedCustomer = data.invoice.customerId?.let { cid ->
-                    customers.find { it.id == cid }
+                    vm.getCustomerOnce(cid)
                 }
                 lines.clear()
                 data.items.forEach { item ->
-                    val prod = item.productId?.let { pid -> products.find { it.id == pid } }
+                    val prod = item.productId?.let { pid -> vm.getProductOnce(pid) }
                     lines.add(
                         BillLineDraft(
                             localKey = UUID.randomUUID().toString(),
@@ -126,13 +130,15 @@ fun BillEditorScreen(
                 }
                 overallDiscountText = MoneyUtils.paiseToPlainRupees(data.invoice.overallDiscountPaise)
                 taxEnabled = data.invoice.taxRateBps > 0
-                taxRateText = MoneyUtils.bpsToPercentString(data.invoice.taxRateBps.takeIf { it > 0 } ?: settings.defaultTaxRateBps)
+                taxRateText = MoneyUtils.bpsToPercentString(
+                    data.invoice.taxRateBps.takeIf { it > 0 } ?: currentSettings.defaultTaxRateBps
+                )
                 notes = data.invoice.notes
             }
         } else {
             invoiceNumber = vm.generateNextInvoiceNumber()
-            taxEnabled = settings.defaultTaxEnabled
-            taxRateText = MoneyUtils.bpsToPercentString(settings.defaultTaxRateBps)
+            taxEnabled = currentSettings.defaultTaxEnabled
+            taxRateText = MoneyUtils.bpsToPercentString(currentSettings.defaultTaxRateBps)
         }
     }
 
@@ -560,7 +566,7 @@ fun BillEditorScreen(
                         )
                         SummaryRow("Due Amount", MoneyUtils.formatCurrency(totals.dueAmountPaise, sym), bold = true)
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                             PaymentMethod.all.forEach { method ->
                                 FilterChip(
                                     selected = paymentMethod == method,

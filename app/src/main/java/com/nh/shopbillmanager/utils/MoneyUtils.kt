@@ -25,7 +25,7 @@ object MoneyUtils {
         return try {
             val bd = BigDecimal(cleaned)
             if (bd < BigDecimal.ZERO) null else bigDecimalToPaise(bd)
-        } catch (_: NumberFormatException) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -52,7 +52,7 @@ object MoneyUtils {
             val bd = BigDecimal(cleaned)
             if (bd < BigDecimal.ZERO) null
             else bd.multiply(BigDecimal(1000)).setScale(0, RoundingMode.HALF_UP).longValueExact()
-        } catch (_: NumberFormatException) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -67,7 +67,7 @@ object MoneyUtils {
             val bd = BigDecimal(cleaned)
             if (bd < BigDecimal.ZERO || bd > BigDecimal(100)) null
             else bd.multiply(BigDecimal(100)).setScale(0, RoundingMode.HALF_UP).toInt()
-        } catch (_: NumberFormatException) {
+        } catch (_: Exception) {
             null
         }
     }
